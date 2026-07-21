@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Mapa de Proyectos - Precio teórico de lote (COP/m2)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
+<style>
+  html, body { margin:0; padding:0; height:100%; font-family: -apple-system, Arial, sans-serif; }
+  #map { position:absolute; top:0; bottom:0; left:0; right:0; }
+  .legend {
+    position:absolute; bottom:20px; right:20px; z-index:1000;
+    background:white; padding:12px 16px; border-radius:8px;
+    box-shadow:0 2px 8px rgba(0,0,0,0.25); font-size:13px; color:#222;
+    width:250px;
+  }
+  .legend h4 { margin:0 0 8px 0; font-size:13px; }
+  .legend-bar {
+    height:14px; width:100%; border-radius:4px;
+    background: linear-gradient(to right, #006e5a, #ffdd00, #b71c1c);
+    margin-bottom:4px;
+  }
+  .legend-labels { display:flex; justify-content:space-between; font-size:11px; color:#555; }
+  .info-box {
+    position:absolute; top:15px; left:50%; transform:translateX(-50%); z-index:1000;
+    background:white; padding:8px 16px; border-radius:8px;
+    box-shadow:0 2px 8px rgba(0,0,0,0.25); font-size:13px; color:#222; text-align:center;
+  }
+  .leaflet-popup-content a { color:#1a73e8; }
+  .project-star { filter: drop-shadow(0 2px 4px rgba(0,0,0,0.45)); }
+  .legend-star { display:flex; align-items:center; gap:6px; margin-top:8px; font-size:11px; color:#333; }
+</style>
+</head>
+<body>
+<div id="map"></div>
+<div class="info-box"><strong>17</strong> proyectos &mdash; Precio teórico de lote (COP/m2)</div>
+<div class="legend">
+  <h4>Precio teórico de lote (COP/m2)</h4>
+  <div class="legend-bar"></div>
+  <div class="legend-labels">
+    <span>Más barato</span>
+    <span>Más caro</span>
+  </div>
+  <div class="legend-labels" style="margin-top:4px;">
+    <span>$281,569</span>
+    <span>$861,472</span>
+    <span>$2,825,610</span>
+  </div>
+  <div style="margin-top:6px; font-size:11px; color:#777;">Color según percentil relativo del precio teórico de lote</div>
+  <div class="legend-star">
+    <svg width="16" height="16" viewBox="0 0 40 40"><polygon points="20,2 25,15 39,15 27.5,23.5 32,37 20,28.5 8,37 12.5,23.5 1,15 15,15" fill="#1e40ff" stroke="#ffffff" stroke-width="2"/></svg>
+    Silvestre Natura (proyecto en análisis)
+  </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+  var data = [{"lat": 4.95271576236182, "lng": -74.0139705503938, "nombre": "Bosque de Sagano", "constructora": "Promotora Furatena (Inv. Milenium + Morandi)", "val_fmt": "$281,569", "constr_m2_fmt": "$5,566,961", "color": "#1e7b4f", "url": "https://www.imilenium.com.co/proyecto/bosque-de-sagano/"}, {"lat": 4.7685553562661, "lng": -73.9603635582091, "nombre": "Valle Alto de la Pradera", "constructora": "Arquitectura y Concreto", "val_fmt": "$317,143", "constr_m2_fmt": "No aplica", "color": "#3c8844", "url": "https://arquitecturayconcreto.com/proyectos/cundinamarca/valle-alto-de-la-pradera/"}, {"lat": 4.75428244369632, "lng": -73.9522419601862, "nombre": "Macadamia del Río", "constructora": "Torortiz / Vásquez Sarmiento", "val_fmt": "$448,333", "constr_m2_fmt": "No aplica", "color": "#5a953a", "url": "http://macadamiadelrio.com/"}, {"lat": 4.905, "lng": -73.965, "nombre": "Kubik Verde", "constructora": "Kubik Lab", "val_fmt": "$455,556", "constr_m2_fmt": "No aplica", "color": "#78a22f", "url": "https://proyectokubikverde.com/"}, {"lat": 4.74429397447789, "lng": -74.338020944843, "nombre": "D-living", "constructora": "Dos Cielos", "val_fmt": "$519,751", "constr_m2_fmt": "N/D", "color": "#96af25", "url": "https://dliving.com.co/"}, {"lat": 4.84014258937681, "lng": -73.9904596638871, "nombre": "Horizontes Reservado", "constructora": "Aposento Constructores", "val_fmt": "$764,706", "constr_m2_fmt": "$11,500,000", "color": "#b4bc1a", "url": "https://aposentoconstructores.com/horizontesreservado"}, {"lat": 4.8549819639083, "lng": -74.0485798398775, "nombre": "Hacienda Samaria", "constructora": "Amarilo", "val_fmt": "$787,589", "constr_m2_fmt": "$7,426,471", "color": "#d2c90f", "url": "https://amarilo.com.co/proyecto/hacienda-samaria"}, {"lat": 4.89419730373224, "lng": -74.0580693703885, "nombre": "Los Árboles", "constructora": "Constructora Uros", "val_fmt": "$852,459", "constr_m2_fmt": "$6,664,000", "color": "#f0d605", "url": "https://constructorauros.com/nuestros-proyectos/en-venta-y-proximos/condominio-los-arboles/"}, {"lat": 4.92679902868469, "lng": -74.0448593331096, "nombre": "Trazo", "constructora": "Mojica Constructora", "val_fmt": "$861,472", "constr_m2_fmt": "$6,316,138", "color": "#fad101", "url": "https://www.mojicaconstructora.com/proyecto-trazo/"}, {"lat": 4.7941962299857, "lng": -73.9501178179167, "nombre": "Refugio del Valle", "constructora": "Amarilo", "val_fmt": "$954,167", "constr_m2_fmt": "$10,426,540", "color": "#f2ba04", "url": "https://amarilo.com.co/proyecto/refugio-del-valle"}, {"lat": 4.78638292092553, "lng": -74.1226086657973, "nombre": "Alcalá", "constructora": "Amarilo", "val_fmt": "$1,132,000", "constr_m2_fmt": "$8,290,698", "color": "#e9a408", "url": "https://amarilo.com.co/proyecto/alcala"}, {"lat": 4.89281737716892, "lng": -74.0625566485434, "nombre": "La Herradura (Etapa 1 – La Ceiba)", "constructora": "Arquitectura y Concreto", "val_fmt": "$1,404,683", "constr_m2_fmt": "$11,845,070", "color": "#e18d0b", "url": "https://arquitecturayconcreto.com/proyectos/cundinamarca/hacienda-la-herradura/"}, {"lat": 4.92472731354657, "lng": -74.0471250313493, "nombre": "Verde Vivo", "constructora": "Grupo Solerium (Viu)", "val_fmt": "$1,748,120", "constr_m2_fmt": "$9,514,563", "color": "#d8760e", "url": "https://proyectos.gruposolerium.com/verde-vivo/"}, {"lat": 4.81015532065503, "lng": -74.0929575179094, "nombre": "Chingaza", "constructora": "Prodesa", "val_fmt": "$2,383,721", "constr_m2_fmt": "$9,361,702", "color": "#d06012", "url": "https://prodesa.com/proyecto-vivienda/cota/chingaza"}, {"lat": 4.81015532065503, "lng": -74.0929575179094, "nombre": "Macarena", "constructora": "Prodesa", "val_fmt": "$2,650,000", "constr_m2_fmt": "$9,818,182", "color": "#c74915", "url": "https://prodesa.com/proyecto-vivienda/cota/macarena"}, {"lat": 4.905, "lng": -74.025, "nombre": "Altalba del Camino", "constructora": "Arpro (Arquitectos Ingenieros)", "val_fmt": "$2,813,500", "constr_m2_fmt": "$11,845,070", "color": "#bf3218", "url": "https://www.arpro.com.co/proyectos/en-venta/altalba-del-camino"}, {"lat": 4.935, "lng": -74.025, "nombre": "OIKOS Savanna", "constructora": "Oikos Constructora", "val_fmt": "$2,825,610", "constr_m2_fmt": "No Aplica", "color": "#b71c1c", "url": "https://www.oikos.com.co/constructora/Proyectos-Vivienda-Oikos-Savanna"}];
+
+  var map = L.map('map').setView([4.852906053261232, -74.04646402472474], 10);
+
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+    attribution: '&copy; OpenStreetMap contributors &copy; CARTO',
+    maxZoom: 19
+  }).addTo(map);
+
+  var bounds = [];
+  data.forEach(function(p) {
+    var marker = L.circleMarker([p.lat, p.lng], {
+      radius: 8,
+      fillColor: p.color,
+      color: '#ffffff',
+      weight: 1.4,
+      opacity: 1,
+      fillOpacity: 0.9
+    }).addTo(map);
+
+    var popup = '<strong>' + p.nombre + '</strong><br>' +
+      'Constructora: ' + (p.constructora || 'N/D') + '<br>' +
+      'Precio Teórico Lote: ' + p.val_fmt + ' /m2<br>' +
+      'Precio/m² construido: ' + p.constr_m2_fmt +
+      (p.url ? '<br><a href="' + p.url + '" target="_blank" rel="noopener">Sitio oficial</a>' : '');
+    marker.bindPopup(popup);
+    bounds.push([p.lat, p.lng]);
+  });
+
+  // Marcador distintivo: Silvestre Natura (proyecto en análisis)
+  var starIcon = L.divIcon({
+    className: '',
+    html: '<svg class="project-star" width="40" height="40" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">' +
+          '<polygon points="20,2 25,15 39,15 27.5,23.5 32,37 20,28.5 8,37 12.5,23.5 1,15 15,15" ' +
+          'fill="#1e40ff" stroke="#ffffff" stroke-width="2"/></svg>',
+    iconSize: [40, 40],
+    iconAnchor: [20, 24],
+    popupAnchor: [0, -20]
+  });
+  var silvestreMarker = L.marker([4.721289, -74.34226], { icon: starIcon, zIndexOffset: 1000 }).addTo(map);
+  silvestreMarker.bindPopup('<strong>Silvestre Natura</strong><br>Proyecto en análisis (Bojacá)');
+  bounds.push([4.721289, -74.34226]);
+
+  if (bounds.length) { map.fitBounds(bounds, { padding: [30,30] }); }
+</script>
+</body>
+</html>
